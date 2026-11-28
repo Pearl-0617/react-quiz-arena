@@ -1,47 +1,141 @@
-import { useState, useEffect } from 'react'
-import Header from './components/Header.jsx'
-import Message from './components/Message.jsx'
+
+import { useEffect, useReducer, useState } from "react";
+import Header from "./components/Header";
+import StartScreen from "./components/StartScreen";
+import Question from "./components/Question";
+import { quizReducer, initialState } from "./quizReducer";
 
 function App() {
-  const [questions, setQuestions] = useState([])
-  const [status, setStatus] = useState('loading')
+  const [questions, setQuestions] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [game, dispatch] = useReducer(quizReducer, initialState);
 
   useEffect(() => {
-    let ignore = false
-
-    async function load() {
-      try {
-        const res = await fetch('/questions.json')
-        if (!res.ok) throw new Error('HTTP ' + res.status)
-        const data = await res.json()
-        if (!ignore) {
-          setQuestions(data)
-          setStatus('ready')
+    fetch("/questions.json")
+      .then((response) => {
+        if (!response.ok) {
+          throw new Error("Failed to load questions");
         }
-      } catch (err) {
-        console.error(err)
-        if (!ignore) setStatus('error')
-      }
-    }
+        return response.json();
+      })
+      .then((data) => {
+        setQuestions(data);
+      })
+      .catch(() => {
+        setError("Unable to load quiz questions.");
+      })
+      .finally(() => {
+        setLoading(false);
+      });
+  }, []);
 
-    load()
-    return () => {
-      ignore = true
+  function handleAnswer(answerIndex) {
+    const current = questions[game.currentQuestion];
+
+    dispatch({
+      type: "ANSWER_QUESTION",
+      answerIndex,
+      isCorrect: answerIndex === current.answer,
+    });
+  }
+
+  function handleNext() {
+    if (game.currentQuestion === questions.length - 1) {
+      dispatch({ type: "FINISH_QUIZ" });
+    } else {
+      dispatch({ type: "NEXT_QUESTION" });
     }
-  }, [])
+  }
 
   return (
-    <div className="min-h-screen bg-stone-100 text-stone-800">
-      <main className="mx-auto max-w-xl px-6 py-10">
-        <Header />
-        {status === 'loading' && <Message text="Loading questions..." />}
-        {status === 'error' && <Message text="Could not load the questions." />}
-        {status === 'ready' && (
-          <Message text={questions.length + ' questions loaded.'} />
-        )}
+    <div className="min-h-screen bg-gray-100">
+      <Header />
+
+      <main className="max-w-2xl mx-auto p-4 mt-8">
+        <div className="bg-white rounded-xl shadow-lg overflow-hidden">
+          {loading ? (
+            <div className="p-8 text-center">
+              <p className="text-gray-600">Loading questions...</p>
+            </div>
+          ) : error ? (
+            <div className="p-8 text-center text-red-600">
+              {error}
+            </div>
+          ) : game.status === "start" ? (
+            <StartScreen
+              onStart={() => dispatch({ type: "START_QUIZ" })}
+              questionCount={questions.length}
+            />
+          ) : game.status === "playing" ? (
+            <div>
+              <div className="p-4 bg-gray-50 flex justify-between items-center">
+                <span className="font-semibold">
+                  Question {game.currentQuestion + 1} of {questions.length}
+                </span>
+                <span className="font-bold text-blue-600">
+                  Score: {game.score}
+                </span>
+              </div>
+
+              <div className="w-full bg-gray-200 h-2">
+                <div
+                  className="bg-blue-600 h-2 transition-all"
+                  style={{
+                    width: `${((game.currentQuestion + 1) / questions.length) * 100}%`,
+                  }}
+                />
+              </div>
+
+              <Question
+                question={questions[game.currentQuestion]}
+                selectedAnswer={game.selectedAnswer}
+                onAnswer={handleAnswer}
+              />
+
+              {game.selectedAnswer !== null && (
+                <div className="p-6 pt-0 text-center">
+                  <button
+                    onClick={handleNext}
+                    className="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-lg transition"
+                  >
+                    {game.currentQuestion === questions.length - 1
+                      ? "Finish Quiz"
+                      : "Next Question"}
+                  </button>
+                </div>
+              )}
+            </div>
+          ) : (
+            <div className="p-8 text-center">
+              <h2 className="text-3xl font-bold mb-4">
+                Quiz Completed!
+              </h2>
+
+              <p className="text-xl mb-2">
+                Your final score:
+              </p>
+
+              <p className="text-4xl font-bold text-blue-600 mb-6">
+                {game.score} / {questions.length * 10}
+              </p>
+
+              <p className="text-gray-600 mb-6">
+                You answered {game.score / 10} out of {questions.length} questions correctly.
+              </p>
+
+              <button
+                onClick={() => dispatch({ type: "RESET_QUIZ" })}
+                className="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-lg transition"
+              >
+                Play Again
+              </button>
+            </div>
+          )}
+        </div>
       </main>
     </div>
-  )
+  );
 }
 
-export default App
+export default App;
