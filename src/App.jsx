@@ -1,4 +1,4 @@
-import { useEffect, useReducer, useRef, useState } from "react";
+import { useEffect, useMemo, useReducer, useRef, useState } from "react";
 import Header from "./components/Header";
 import StartScreen from "./components/StartScreen";
 import Question from "./components/Question";
@@ -13,6 +13,9 @@ function App() {
   const [error, setError] = useState("");
   const [playerName, setPlayerName] = useState("");
   const [scores, setScores] = useLocalStorage("quiz-scores", []);
+  const sortedScores = useMemo(() => {
+  return [...scores].sort((a, b) => b.score - a.score).slice(0, 5);
+}, [scores]);
   const [game, dispatch] = useReducer(quizReducer, initialState);
   const scoreSaved = useRef(false);
 
@@ -110,7 +113,7 @@ function App() {
                 questionCount={questions.length}
               />
 
-              <Leaderboard scores={scores} />
+              <Leaderboard scores={sortedScores} />
             </>
           ) : game.status === "playing" ? (
             <div>
