@@ -1,21 +1,27 @@
-import { useEffect, useMemo, useReducer, useRef, useState } from "react";
+import { useContext, useEffect, useMemo, useReducer, useRef, useState } from "react";
 import Header from "./components/Header";
 import StartScreen from "./components/StartScreen";
 import Question from "./components/Question";
 import Timer from "./components/Timer";
 import Leaderboard from "./components/Leaderboard";
+import SettingsProvider from "./SettingsProvider";
+import { SettingsContext } from "./SettingsContext";
 import useLocalStorage from "./hooks/useLocalStorage";
 import { quizReducer, initialState } from "./quizReducer";
 
-function App() {
+function AppContent() {
+  const { difficulty, secondsPerQuestion } = useContext(SettingsContext);
+
   const [questions, setQuestions] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [playerName, setPlayerName] = useState("");
   const [scores, setScores] = useLocalStorage("quiz-scores", []);
+
   const sortedScores = useMemo(() => {
-  return [...scores].sort((a, b) => b.score - a.score).slice(0, 5);
-}, [scores]);
+    return [...scores].sort((a, b) => b.score - a.score).slice(0, 5);
+  }, [scores]);
+
   const [game, dispatch] = useReducer(quizReducer, initialState);
   const scoreSaved = useRef(false);
 
@@ -47,10 +53,11 @@ function App() {
         {
           name: playerName.trim() || "Anonymous",
           score: game.score,
+          difficulty,
         },
       ]);
     }
-  }, [game.status]);
+  }, [game.status, game.score, playerName, difficulty, setScores]);
 
   function handleAnswer(answerIndex) {
     const current = questions[game.currentQuestion];
@@ -61,21 +68,23 @@ function App() {
       isCorrect: answerIndex === current.answer,
     });
   }
-
-  function handleNext() {
-    if (game.currentQuestion === questions.length - 1) {
-      dispatch({ type: "FINISH_QUIZ" });
-    } else {
-      dispatch({ type: "NEXT_QUESTION" });
-    }
+function handleNext() {
+  if (game.currentQuestion === questions.length - 1) {
+    dispatch({ type: "FINISH_QUIZ" });
+  } else {
+    dispatch({
+      type: "NEXT_QUESTION",
+      secondsPerQuestion,
+    });
   }
-
+}
   function handleStart() {
     scoreSaved.current = false;
 
     dispatch({
       type: "START_QUIZ",
       totalQuestions: questions.length,
+      secondsPerQuestion,
     });
   }
 
@@ -99,6 +108,7 @@ function App() {
                 <label className="block font-semibold mb-2">
                   Enter your player name
                 </label>
+
                 <input
                   type="text"
                   value={playerName}
@@ -121,6 +131,7 @@ function App() {
                 <span className="font-semibold">
                   Question {game.currentQuestion + 1} of {questions.length}
                 </span>
+
                 <span className="font-bold text-blue-600">
                   Score: {game.score}
                 </span>
@@ -191,6 +202,14 @@ function App() {
         </div>
       </main>
     </div>
+  );
+}
+
+function App() {
+  return (
+    <SettingsProvider>
+      <AppContent />
+    </SettingsProvider>
   );
 }
 

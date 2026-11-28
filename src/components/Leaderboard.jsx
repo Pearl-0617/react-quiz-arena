@@ -16,9 +16,16 @@ function Leaderboard({ scores }) {
               key={index}
               className="flex justify-between items-center bg-gray-50 p-3 rounded-lg"
             >
-              <span className="font-semibold">
-                {index + 1}. {entry.name}
-              </span>
+              <div>
+                <span className="font-semibold">
+                  {index + 1}. {entry.name}
+                </span>
+
+                <p className="text-xs text-gray-500 capitalize mt-1">
+                  {entry.difficulty || "Normal"} Mode
+                </p>
+              </div>
+
               <span className="font-bold text-blue-600">
                 {entry.score} pts
               </span>

@@ -1,4 +1,3 @@
-export const SECONDS_PER_QUESTION = 15;
 
 export const initialState = {
   status: "start",
@@ -17,7 +16,7 @@ export function quizReducer(state, action) {
         currentQuestion: 0,
         score: 0,
         selectedAnswer: null,
-        secondsLeft: action.totalQuestions * SECONDS_PER_QUESTION,
+        secondsLeft: action.secondsPerQuestion,
       };
 
     case "ANSWER_QUESTION":
@@ -36,6 +35,7 @@ export function quizReducer(state, action) {
         ...state,
         currentQuestion: state.currentQuestion + 1,
         selectedAnswer: null,
+        secondsLeft: action.secondsPerQuestion,
       };
 
     case "FINISH_QUIZ":
