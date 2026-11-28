@@ -1,20 +1,44 @@
-import Header from './components/Header'
+import { useState, useEffect } from 'react'
+import Header from './components/Header.jsx'
+import Message from './components/Message.jsx'
 
 function App() {
+  const [questions, setQuestions] = useState([])
+  const [status, setStatus] = useState('loading')
+
+  useEffect(() => {
+    let ignore = false
+
+    async function load() {
+      try {
+        const res = await fetch('/questions.json')
+        if (!res.ok) throw new Error('HTTP ' + res.status)
+        const data = await res.json()
+        if (!ignore) {
+          setQuestions(data)
+          setStatus('ready')
+        }
+      } catch (err) {
+        console.error(err)
+        if (!ignore) setStatus('error')
+      }
+    }
+
+    load()
+    return () => {
+      ignore = true
+    }
+  }, [])
+
   return (
-    <div className="min-h-screen bg-gray-100">
-      <Header />
-
-      <main className="max-w-4xl mx-auto p-6">
-        <div className="bg-white rounded-xl shadow-md p-8 text-center">
-          <h2 className="text-2xl font-bold text-gray-800">
-            Welcome to React Quiz Arena!
-          </h2>
-
-          <p className="text-gray-600 mt-3">
-            Get ready to test your knowledge.
-          </p>
-        </div>
+    <div className="min-h-screen bg-stone-100 text-stone-800">
+      <main className="mx-auto max-w-xl px-6 py-10">
+        <Header />
+        {status === 'loading' && <Message text="Loading questions..." />}
+        {status === 'error' && <Message text="Could not load the questions." />}
+        {status === 'ready' && (
+          <Message text={questions.length + ' questions loaded.'} />
+        )}
       </main>
     </div>
   )
