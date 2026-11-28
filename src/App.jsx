@@ -3,6 +3,7 @@ import { useEffect, useReducer, useState } from "react";
 import Header from "./components/Header";
 import StartScreen from "./components/StartScreen";
 import Question from "./components/Question";
+import Timer from "./components/Timer";
 import { quizReducer, initialState } from "./quizReducer";
 
 function App() {
@@ -64,7 +65,12 @@ function App() {
             </div>
           ) : game.status === "start" ? (
             <StartScreen
-              onStart={() => dispatch({ type: "START_QUIZ" })}
+              onStart={() =>
+                dispatch({
+                  type: "START_QUIZ",
+                  totalQuestions: questions.length,
+                })
+              }
               questionCount={questions.length}
             />
           ) : game.status === "playing" ? (
@@ -77,6 +83,8 @@ function App() {
                   Score: {game.score}
                 </span>
               </div>
+
+              <Timer secondsLeft={game.secondsLeft} dispatch={dispatch} />
 
               <div className="w-full bg-gray-200 h-2">
                 <div
@@ -108,6 +116,12 @@ function App() {
             </div>
           ) : (
             <div className="p-8 text-center">
+              {game.secondsLeft === 0 && (
+                <p className="mb-3 font-semibold text-red-600">
+                  ⏱ Time's up!
+                </p>
+              )}
+
               <h2 className="text-3xl font-bold mb-4">
                 Quiz Completed!
               </h2>

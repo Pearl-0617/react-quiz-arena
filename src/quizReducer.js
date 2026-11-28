@@ -1,9 +1,11 @@
+export const SECONDS_PER_QUESTION = 15;
 
 export const initialState = {
   status: "start",
   currentQuestion: 0,
   score: 0,
   selectedAnswer: null,
+  secondsLeft: 0,
 };
 
 export function quizReducer(state, action) {
@@ -15,6 +17,7 @@ export function quizReducer(state, action) {
         currentQuestion: 0,
         score: 0,
         selectedAnswer: null,
+        secondsLeft: action.totalQuestions * SECONDS_PER_QUESTION,
       };
 
     case "ANSWER_QUESTION":
@@ -39,6 +42,20 @@ export function quizReducer(state, action) {
       return {
         ...state,
         status: "finished",
+      };
+
+    case "TICK":
+      if (state.secondsLeft <= 1) {
+        return {
+          ...state,
+          secondsLeft: 0,
+          status: "finished",
+        };
+      }
+
+      return {
+        ...state,
+        secondsLeft: state.secondsLeft - 1,
       };
 
     case "RESET_QUIZ":
