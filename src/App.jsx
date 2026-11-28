@@ -1,16 +1,20 @@
-
-import { useEffect, useReducer, useState } from "react";
+import { useEffect, useReducer, useRef, useState } from "react";
 import Header from "./components/Header";
 import StartScreen from "./components/StartScreen";
 import Question from "./components/Question";
 import Timer from "./components/Timer";
+import Leaderboard from "./components/Leaderboard";
+import useLocalStorage from "./hooks/useLocalStorage";
 import { quizReducer, initialState } from "./quizReducer";
 
 function App() {
   const [questions, setQuestions] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [playerName, setPlayerName] = useState("");
+  const [scores, setScores] = useLocalStorage("quiz-scores", []);
   const [game, dispatch] = useReducer(quizReducer, initialState);
+  const scoreSaved = useRef(false);
 
   useEffect(() => {
     fetch("/questions.json")
@@ -31,6 +35,20 @@ function App() {
       });
   }, []);
 
+  useEffect(() => {
+    if (game.status === "finished" && !scoreSaved.current) {
+      scoreSaved.current = true;
+
+      setScores((prevScores) => [
+        ...prevScores,
+        {
+          name: playerName.trim() || "Anonymous",
+          score: game.score,
+        },
+      ]);
+    }
+  }, [game.status]);
+
   function handleAnswer(answerIndex) {
     const current = questions[game.currentQuestion];
 
@@ -49,6 +67,15 @@ function App() {
     }
   }
 
+  function handleStart() {
+    scoreSaved.current = false;
+
+    dispatch({
+      type: "START_QUIZ",
+      totalQuestions: questions.length,
+    });
+  }
+
   return (
     <div className="min-h-screen bg-gray-100">
       <Header />
@@ -64,15 +91,27 @@ function App() {
               {error}
             </div>
           ) : game.status === "start" ? (
-            <StartScreen
-              onStart={() =>
-                dispatch({
-                  type: "START_QUIZ",
-                  totalQuestions: questions.length,
-                })
-              }
-              questionCount={questions.length}
-            />
+            <>
+              <div className="p-6 pb-0">
+                <label className="block font-semibold mb-2">
+                  Enter your player name
+                </label>
+                <input
+                  type="text"
+                  value={playerName}
+                  onChange={(e) => setPlayerName(e.target.value)}
+                  placeholder="Your name"
+                  className="w-full border rounded-lg p-3 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                />
+              </div>
+
+              <StartScreen
+                onStart={handleStart}
+                questionCount={questions.length}
+              />
+
+              <Leaderboard scores={scores} />
+            </>
           ) : game.status === "playing" ? (
             <div>
               <div className="p-4 bg-gray-50 flex justify-between items-center">
