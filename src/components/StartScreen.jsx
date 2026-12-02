@@ -1,54 +1,72 @@
 
-import { useContext } from "react";
-import { SettingsContext, SECONDS_PER_QUESTION } from "../SettingsContext";
+import { useContext } from 'react'
+import { SettingsContext, SECONDS_PER_QUESTION } from '../SettingsContext.js'
+import Leaderboard from './Leaderboard.jsx'
 
-function StartScreen({ onStart, questionCount }) {
-  const { difficulty, setDifficulty, secondsPerQuestion } = useContext(SettingsContext);
+const LEVELS = ['easy', 'normal', 'hard']
 
-  return (
-    <div className="text-center p-8">
-      <h2 className="text-3xl font-bold mb-4">
-        Ready to Play?
-      </h2>
+function shuffleQuestions(questions) {
+  const shuffled = [...questions]
 
-      <p className="text-gray-600 mb-2">
-        Test your React knowledge!
-      </p>
+  for (let i = shuffled.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1))
+    ;[shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]]
+  }
 
-      <p className="mb-6">
-        {questionCount} questions • 10 points per correct answer
-      </p>
-
-      <h3 className="font-bold mb-3">Choose Difficulty</h3>
-
-      <div className="flex justify-center gap-3 mb-4">
-        {Object.keys(SECONDS_PER_QUESTION).map((level) => (
-          <button
-            key={level}
-            onClick={() => setDifficulty(level)}
-            className={`px-4 py-2 rounded-lg font-bold capitalize transition ${
-              difficulty === level
-                ? "bg-blue-600 text-white"
-                : "bg-gray-200 hover:bg-gray-300 text-gray-700"
-            }`}
-          >
-            {level}
-          </button>
-        ))}
-      </div>
-
-      <p className="text-gray-500 mb-6">
-        {secondsPerQuestion} seconds per question
-      </p>
-
-      <button
-        onClick={onStart}
-        className="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-8 rounded-lg transition"
-      >
-        Start Quiz
-      </button>
-    </div>
-  );
+  return shuffled
 }
 
-export default StartScreen;
+function StartScreen({ count, scores, dispatch, questions }) {
+  const { difficulty, setDifficulty } = useContext(SettingsContext)
+  const seconds = SECONDS_PER_QUESTION[difficulty]
+
+  function levelClass(level) {
+    if (level === difficulty) return 'bg-[#8B1C2C] text-white'
+    return 'bg-stone-100 text-stone-600 hover:bg-stone-200'
+  }
+
+  return (
+    <>
+      <div className="rounded-xl bg-white p-8 text-center shadow">
+        <h2 className="text-2xl font-bold">Ready to play?</h2>
+        <p className="mt-2 text-stone-500">
+          {count} questions about React. Each correct answer is worth 10 points.
+        </p>
+        <div className="mt-5 flex justify-center gap-2">
+          {LEVELS.map((level) => (
+            <button
+              key={level}
+              type="button"
+              onClick={() => setDifficulty(level)}
+              className={
+                'cursor-pointer rounded-full px-4 py-1 capitalize ' +
+                levelClass(level)
+              }
+            >
+              {level}
+            </button>
+          ))}
+        </div>
+        <p className="mt-2 text-sm text-stone-500">
+          {seconds} seconds per question
+        </p>
+        <button
+          type="button"
+          onClick={() =>
+            dispatch({
+              type: 'start',
+              secondsPerQuestion: seconds,
+              questions: shuffleQuestions(questions),
+            })
+          }
+          className="mt-6 cursor-pointer rounded-lg bg-[#8B1C2C] px-8 py-3 font-semibold text-white hover:bg-[#6E1522]"
+        >
+          Start
+        </button>
+      </div>
+      <Leaderboard scores={scores} />
+    </>
+  )
+}
+
+export default StartScreen

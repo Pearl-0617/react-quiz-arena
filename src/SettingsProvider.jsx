@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { SettingsContext, SECONDS_PER_QUESTION } from "./SettingsContext";
 import useLocalStorage from "./hooks/useLocalStorage";
 

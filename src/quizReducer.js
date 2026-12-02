@@ -1,67 +1,72 @@
 
 export const initialState = {
-  status: "start",
-  currentQuestion: 0,
-  score: 0,
-  selectedAnswer: null,
+  questions: [],
+  status: 'loading',
+  index: 0,
+  answer: null,
+  points: 0,
   secondsLeft: 0,
-};
+  lifelineUsed: false,
+  hiddenOptions: [],
+}
 
 export function quizReducer(state, action) {
   switch (action.type) {
-    case "START_QUIZ":
+    case 'loaded':
+      return { ...state, questions: action.questions, status: 'ready' }
+
+    case 'failed':
+      return { ...state, status: 'error' }
+
+    case 'start':
       return {
         ...state,
-        status: "playing",
-        currentQuestion: 0,
-        score: 0,
-        selectedAnswer: null,
-        secondsLeft: action.secondsPerQuestion,
-      };
-
-    case "ANSWER_QUESTION":
-      if (state.selectedAnswer !== null) {
-        return state;
+        questions: action.questions,
+        status: 'active',
+        index: 0,
+        answer: null,
+        points: 0,
+        secondsLeft: action.questions.length * action.secondsPerQuestion,
+        lifelineUsed: false,
+        hiddenOptions: [],
       }
 
+    case 'fiftyFifty':
+      if (state.lifelineUsed || state.answer !== null) return state
       return {
         ...state,
-        selectedAnswer: action.answerIndex,
-        score: action.isCorrect ? state.score + 10 : state.score,
-      };
+        lifelineUsed: true,
+        hiddenOptions: action.hiddenOptions,
+      }
 
-    case "NEXT_QUESTION":
+    case 'answer': {
+      const question = state.questions[state.index]
+      let points = state.points
+      if (action.option === question.answer) points = points + 10
+      return { ...state, answer: action.option, points }
+    }
+
+    case 'next':
+      if (state.index + 1 === state.questions.length) {
+        return { ...state, status: 'finished', hiddenOptions: [] }
+      }
       return {
         ...state,
-        currentQuestion: state.currentQuestion + 1,
-        selectedAnswer: null,
-        secondsLeft: action.secondsPerQuestion,
-      };
+        index: state.index + 1,
+        answer: null,
+        hiddenOptions: [],
+      }
 
-    case "FINISH_QUIZ":
-      return {
-        ...state,
-        status: "finished",
-      };
-
-    case "TICK":
+    case 'tick':
       if (state.secondsLeft <= 1) {
-        return {
-          ...state,
-          secondsLeft: 0,
-          status: "finished",
-        };
+        return { ...state, secondsLeft: 0, status: 'finished' }
       }
+      return { ...state, secondsLeft: state.secondsLeft - 1 }
 
-      return {
-        ...state,
-        secondsLeft: state.secondsLeft - 1,
-      };
-
-    case "RESET_QUIZ":
-      return initialState;
+    case 'restart':
+      return { ...state, status: 'ready' }
 
     default:
-      return state;
+      throw new Error('Unknown action: ' + action.type)
   }
 }

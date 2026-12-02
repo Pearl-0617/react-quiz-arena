@@ -1,105 +1,76 @@
+# React Quiz Arena: Answers
+
+Name: Merry Pearl Villegas
+GitHub username: Pearl-0617
+
 # React Quiz Arena — Answers
 
-**Name:** Merry Pearl Villegas  
-**GitHub:** [Pearl-0617](https://github.com/Pearl-0617)  
-**Repository:** [react-quiz-arena](https://github.com/Pearl-0617/react-quiz-arena)
+## Part B · Predictions
 
-## Part B — Predictions
+P1: B, because React Strict Mode runs the effect setup an extra time in development, so the fetch can appear twice.  
+Actually: Two requests for questions.json appeared in the Network tab during development.
 
-### P1
-**Prediction:** I think `useEffect` will load the questions after the component renders.
+P2: B, because the fetch receives a failed response for the missing question.json file, and the catch block changes the status to error.  
+Actually: The page displayed "Could not load the questions."
 
-**Actual Result:** The questions loaded successfully, and the application displayed that 12 questions were loaded.
+P3: C, because the reducer throws an error when it receives the unknown action type 'strat'.  
+Actually: The app showed an error in the Console when Start was clicked.
 
-### P2
-**Prediction:** I think a loading message will appear while the questions are being fetched and disappear once loading is complete.
+P4: A, because "A string of HTML" is incorrect. The selected option turns red, the correct option turns green, the other options fade, and the score stays at 0 / 120.  
+Actually: The score stayed at 0 / 120 and the options showed the incorrect/correct colours.
 
-**Actual Result:** The application loaded the questions and displayed the quiz interface.
+P5: B, because nextRef.current is null in the click handler before React has rendered the Next button.  
+Actually: The Next button appeared, but the Console showed an error because focus was called on null.
 
-### P3
-**Prediction:** I think `useReducer` will manage the quiz state and update the interface based on dispatched actions.
+P6: B, because the finished screen removes the Timer component, so React runs the effect cleanup and clears the interval.  
+Actually: The timer stopped when the game ended and the Timer component was removed.
 
-**Actual Result:** The quiz state changed according to the reducer actions.
+P7: B, because removing the cleanup leaves both intervals running in development Strict Mode.  
+Actually: About two seconds disappeared for every real second.
 
-### P4
-**Prediction:** I think answering correctly will increase my score, while an incorrect answer will not give points.
+P8: B, because each call to useLocalStorage creates its own independent useState value; the two components do not share state automatically.  
+Actually: The other component did not immediately show the score added by the first component.
 
-**Actual Result:** The score updated according to the correctness of my selected answer.
+P9: B, because before useMemo, the leaderboard sorted again on each of the three renders caused by typing Ana one character at a time.  
+Actually: The Console logged sorting three times while typing Ana.
 
-### P5
-**Prediction:** I think the Next button will move to the next question, and the final question will lead to the results screen.
+P10: B, because Header is outside SettingsContext, so useContext receives null and reading difficulty from null causes an error.  
+Actually: The app showed an error because difficulty was read from null.
 
-**Actual Result:** The quiz moved through the questions and displayed the results at the end.
+## Part C · Bug hunt
 
-### P6
-**Prediction:** I think the timer will count down after the game starts and end the quiz when time runs out.
+Bug 1:  
+What I saw: The page became blank or kept re-rendering immediately.  
+Why it happened: The button used onClick={giveBonus()}, which called giveBonus during rendering instead of waiting for a click. That updated state during render.  
+How I fixed it: I changed it to onClick={giveBonus} so React calls the function only after the button is clicked.
 
-**Actual Result:** The countdown timer ran during the game and ended the quiz when the time expired.
+Bug 2:  
+What I saw: The name input lost focus after typing a character.  
+Why it happened: NameField was declared inside PlayerCard, so a new component function was created on every PlayerCard render. React treated it as a different component and remounted the input.  
+How I fixed it: I moved NameField outside PlayerCard and passed name and setName as props.
 
-### P7
-**Prediction:** I think the timer will change its appearance when the remaining time becomes low.
+Bug 3:  
+What I saw: Bonus +5 XP added only 1 XP instead of 5.  
+Why it happened: Every loop iteration used the same old xp value from the render, so the updates did not build on one another.  
+How I fixed it: I used the functional update setXp((prevXp) => prevXp + 5).
 
-**Actual Result:** The timer's appearance changed when the remaining time was low.
+Bug 4:  
+What I saw: A newly earned badge did not appear immediately.  
+Why it happened: badges.push() mutated the existing array, and setBadges received the same array reference. React may skip rendering when the state reference has not changed.  
+How I fixed it: I created a new array with setBadges((prevBadges) => [...prevBadges, newBadge]).
 
-### P8
-**Prediction:** I think the leaderboard will store scores in local storage so they remain after refreshing the browser.
+Bug 5:  
+What I saw: A 0 appeared under the buttons before earning a badge.  
+Why it happened: badges.length && (...) evaluates to 0 when the array is empty, and React renders that number.  
+How I fixed it: I changed the condition to badges.length > 0 && (...).
 
-**Actual Result:** The saved scores remained available after refreshing the browser.
+## Part D · Challenges
 
-### P9
-**Prediction:** I think `useMemo` will avoid unnecessary recalculation when unrelated state changes.
+D1 — Answer with number keys: Completed.  
+I added keyboard controls so pressing 1, 2, 3, or 4 selects the corresponding answer. Pressing Enter moves to the next question after an answer has been selected. The keyboard controls only work during an active game, and hidden options cannot be selected.
 
-**Actual Result:** The leaderboard displayed the scores in sorted order.
+D2 — Shuffle questions: Completed.  
+I added a shuffleQuestions function that uses the Fisher-Yates shuffle algorithm to randomize the order of questions whenever a new game starts. The answer options within each question keep their original order.
 
-### P10
-**Prediction:** I think Context will allow components to share the difficulty setting without passing props through multiple components.
-
-**Actual Result:** Components were able to access the difficulty setting, and it affected the quiz configuration.
-
-## Part C — Bug Hunt
-
-### Bug 1
-**Observed Behavior:** [Fill in after testing]
-
-**Cause:** [Fill in after identifying the bug]
-
-**Fix:** [Fill in after fixing the bug]
-
-### Bug 2
-**Observed Behavior:** [Fill in after testing]
-
-**Cause:** [Fill in after identifying the bug]
-
-**Fix:** [Fill in after fixing the bug]
-
-### Bug 3
-**Observed Behavior:** [Fill in after testing]
-
-**Cause:** [Fill in after identifying the bug]
-
-**Fix:** [Fill in after fixing the bug]
-
-### Bug 4
-**Observed Behavior:** [Fill in after testing]
-
-**Cause:** [Fill in after identifying the bug]
-
-**Fix:** [Fill in after fixing the bug]
-
-### Bug 5
-**Observed Behavior:** [Fill in after testing]
-
-**Cause:** [Fill in after identifying the bug]
-
-**Fix:** [Fill in after fixing the bug]
-
-## Part D — Challenges
-
-### D1 — Keyboard Answers
-**Status:** Not yet completed
-
-### D2 — Shuffle Questions
-**Status:** Not yet completed
-
-### D3 — 50/50 Lifeline
-**Status:** Not yet completed
+D3 — 50/50 lifeline: Completed.  
+I added a 50/50 lifeline that removes two incorrect answer options from the current question. It can only be used once per game and cannot be used after an answer has been selected. All four options return when moving to the next question, but the lifeline remains used until a new game starts.

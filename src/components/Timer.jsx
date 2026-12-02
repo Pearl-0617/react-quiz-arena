@@ -3,7 +3,7 @@ import { useEffect } from "react";
 function Timer({ secondsLeft, dispatch }) {
   useEffect(() => {
     const id = setInterval(() => {
-      dispatch({ type: "TICK" });
+      dispatch({ type: "tick" });
     }, 1000);
 
     return () => clearInterval(id);
