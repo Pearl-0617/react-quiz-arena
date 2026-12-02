@@ -49,19 +49,9 @@ function Question({
       </p>
       <h2 className="mb-5 text-xl font-semibold">{question.question}</h2>
 
-      {answer === null && !lifelineUsed && (
-        <button
-          type="button"
-          onClick={useFiftyFifty}
-          className="mb-4 cursor-pointer rounded-lg border border-[#8B1C2C] px-4 py-2 font-semibold text-[#8B1C2C] hover:bg-red-50"
-        >
-          50/50 Lifeline
-        </button>
-      )}
+     
 
-      {lifelineUsed && (
-        <p className="mb-4 text-sm text-stone-500">50/50 lifeline used</p>
-      )}
+     
 
       <div className="flex flex-col gap-3">
         {question.options.map((option, i) => {
@@ -83,7 +73,21 @@ function Question({
           )
         })}
       </div>
+      {answer === null && !lifelineUsed && (
+        <button
+          type="button"
+          onClick={useFiftyFifty}
+          className="mt-4 cursor-pointer rounded-lg border border-[#8B1C2C] px-4 py-2 font-semibold text-[#8B1C2C] hover:bg-red-50"
+        >
+          Use 50/50
+        </button>
+      )}
 
+      {lifelineUsed && (
+        <p className="mt-3 text-sm text-stone-500">
+          50/50 lifeline used
+        </p>
+      )}
       {answer !== null && (
         <button
           ref={nextRef}
